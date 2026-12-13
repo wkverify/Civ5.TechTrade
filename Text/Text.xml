@@ -1,0 +1,53 @@
+<GameData>
+	<Language_en_US>
+		<Row Tag="TXT_KEY_DIPLO_TECHS">
+			<Text>Technologies</Text>
+		</Row>
+		<Row Tag="TXT_KEY_DIPLO_TECH_TRADE_REJECTED">
+			<Text>They are not willing to trade these technologies.</Text>
+		</Row>
+		<Row Tag="TXT_KEY_DIPLO_TECH_TRADE_YES">
+			<Text>Technologies can be traded</Text>
+		</Row>
+		<Row Tag="TXT_KEY_DIPLO_TECH_TRADE_YES_THEM">
+			<Text>Technologies can be traded</Text>
+		</Row>
+		<Row Tag="TXT_KEY_DIPLO_TECH_NEED_DOF_TT_ONE_LINE">
+			<Text>Se necesita una Declaración de amistad para intercambiar este elemento (a menos que se trate de un tratado de paz).</Text>
+		</Row>
+	</Language_en_US>
+	<Language_zh_CN>
+		<Row Tag="TXT_KEY_DIPLO_TECHS">
+			<Text>科技</Text>
+		</Row>
+		<Row Tag="TXT_KEY_DIPLO_TECH_TRADE_REJECTED">
+			<Text>他们不愿意交易这些科技。</Text>
+		</Row>
+		<Row Tag="TXT_KEY_DIPLO_TECH_TRADE_YES">
+			<Text>可交易科技</Text>
+		</Row>
+		<Row Tag="TXT_KEY_DIPLO_TECH_TRADE_YES_THEM">
+			<Text>可交易科技</Text>
+		</Row>
+		<Row Tag="TXT_KEY_DIPLO_TECH_NEED_DOF_TT_ONE_LINE">
+			<Text>宣称友谊是交易此项目的前提条件（除非是在和平条约中）。</Text>
+		</Row>
+	</Language_zh_CN>
+	<Language_zh_Hant_HK>
+		<Row Tag="TXT_KEY_DIPLO_TECHS">
+			<Text>科技</Text>
+		</Row>
+		<Row Tag="TXT_KEY_DIPLO_TECH_TRADE_REJECTED">
+			<Text>他們不願意交易這些科技。</Text>
+		</Row>
+		<Row Tag="TXT_KEY_DIPLO_TECH_TRADE_YES">
+			<Text>可交易科技</Text>
+		</Row>
+		<Row Tag="TXT_KEY_DIPLO_TECH_TRADE_YES_THEM">
+			<Text>可交易科技</Text>
+		</Row>
+		<Row Tag="TXT_KEY_DIPLO_TECH_NEED_DOF_TT_ONE_LINE">
+			<Text>宣稱友誼是交易此項目的前提條件（除非是在和平條約中）。</Text>
+		</Row>
+	</Language_zh_Hant_HK>
+</GameData>

@@ -1,0 +1,53 @@
+<!-- xml头 - 必要 -->
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- <Mod id="模组唯一标识" version="版本"> -->
+<Mod id="Middle-Kingdom" version="1">
+	<Properties>
+		<!-- 模组名称 -->
+		<Name>科技交易</Name>
+		<Stability>Alpha</Stability>
+		<!-- 模组简介 -->
+		<Teaser>这是一个科技交易Mod，基于[COLOR_YELLOW]超级大国[/COLOR] 和 [COLOR_YELLOW]世界强权[/COLOR]。</Teaser>
+		<!-- 模组详细介绍 -->
+		<Description>这是一个科技交易Mod，基于[COLOR_YELLOW]超级大国[/COLOR] 和 [COLOR_YELLOW]世界强权[/COLOR]。</Description>
+		<!-- 模组作者 -->
+		<Authors>疯狂の小菜鸟</Authors>
+		<HideSetupGame>0</HideSetupGame>
+		<AffectsSavedGames>1</AffectsSavedGames>
+		<MinCompatibleSaveVersion>0</MinCompatibleSaveVersion>
+		<SupportsSinglePlayer>1</SupportsSinglePlayer>
+		<SupportsMultiplayer>1</SupportsMultiplayer>
+		<SupportsHotSeat>1</SupportsHotSeat>
+		<SupportsMac>1</SupportsMac>
+		<ReloadLandmarkSystem>0</ReloadLandmarkSystem>
+		<ReloadStrategicViewSystem>0</ReloadStrategicViewSystem>
+		<ReloadUnitSystem>0</ReloadUnitSystem>
+	</Properties>
+
+	<Dependencies>
+		<!-- <Mod id="前置模组唯一标识" minversion="最小版本" maxversion="最大版本" /> -->
+		<Mod id="a2969a0a-e4da-41cc-9e0b-19b29aa971d8" minversion="69" maxversion="999" title="(1) CIV5MPDLL"/>
+		<Mod id="f9b9c8aa-b6d1-4188-9239-c1de2207ab7c" minversion="11" maxversion="999" title="(2) Super Power - Rise of Hegemony"/>
+		<Mod id="41450919-c52c-406f-8752-5ea34be32b2d" minversion="87" maxversion="999" title="(3) 世界强权"/>
+	</Dependencies>
+
+	<Blocks />
+
+	<Files>
+		<File import="1">UI/TechTrade.lua</File>
+		<File import="1">UI/TradeLogic.lua</File>
+		<File import="1">UI/DiploTrade.xml</File>
+		<File import="1">UI/DiploCurrentDeals.xml</File>
+		<File import="1">UI/SimpleDiploTrade.xml</File>
+
+		<File import="0">Text/Text.xml</File>
+	</Files>
+
+	<Actions>
+		<OnModActivated>
+			<UpdateDatabase>Text/Text.xml</UpdateDatabase>
+		</OnModActivated>
+	</Actions>
+
+</Mod>
