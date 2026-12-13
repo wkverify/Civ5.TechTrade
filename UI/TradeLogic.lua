@@ -17,6 +17,7 @@ local CivIconHookup = CivIconHookup
 
 include "StackInstanceManager"
 
+include "TechTrade"
 --==========================================================
 -- Minor lua optimizations
 --==========================================================
@@ -259,6 +260,9 @@ local g_pocketControls = {
 	Controls.ThemPocketAllowEmbassy,
 	Controls.UsPocketDoF,
 	Controls.ThemPocketDoF,
+
+	Controls.UsPocketTech,
+	Controls.ThemPocketTech,
 }
 
 local g_tableControls = {
@@ -276,6 +280,9 @@ local g_tableControls = {
 	Controls.ThemTableMakePeaceStack,
 	Controls.UsTableDeclareWarStack,
 	Controls.ThemTableDeclareWarStack,
+
+	Controls.UsTableTechStack,
+	Controls.ThemTableTechStack,
 }
 
 local g_stacks = {
@@ -303,6 +310,11 @@ local g_stacks = {
 	Controls.ThemPocketStack,
 	Controls.UsTableStack,
 	Controls.ThemTableStack,
+
+	Controls.UsPocketTechStack,
+	Controls.ThemPocketTechStack,
+	Controls.UsTableTechStack,
+	Controls.ThemTableTechStack,
 }
 
 g_panels = {
@@ -342,6 +354,8 @@ local function SetEnabledAndText( control, isEnabled, text )
 	control:SetText( text )
 	SetEnabled( control, isEnabled )
 end
+
+TechTrade.SetEnabledAndTextAndToolTip = SetEnabledAndTextAndToolTip
 
 -- SP: a deal may hold at most one Non-Aggression Pact item (the initiator offers it,
 -- both sides are bound), so both pockets hide as soon as the deal contains one
@@ -483,6 +497,7 @@ function DoClearDeal()
 
 --print("Clearing Table")
 	g_Deal:ClearItems()
+	TechTrade:clear()
 	DoClearTable()
 end
 local DoClearDeal = DoClearDeal
@@ -859,18 +874,10 @@ function ResetDisplay( diploMessage )
 		----------------------------------------------------------------------------------
 		-- pocket Gold
 		----------------------------------------------------------------------------------
-
-		-- Us pocket Gold
-		isEnabled = deal:IsPossibleToTradeItem( ourPlayerID, theirPlayerID, TradeableItems.TRADE_ITEM_GOLD, 1 ) -- 1 here is 1 Gold, which is the minimum possible
-		SetEnabledAndTextAndToolTip( Controls.UsPocketGold, isEnabled,
-									deal:GetGoldAvailable( ourPlayerID, -1 ) .. " " .. L"TXT_KEY_DIPLO_GOLD", -- This is -1 because we're not changing anything right now
-									IsCiv5BNW and not isEnabled and "[COLOR_WARNING_TEXT]"..L"TXT_KEY_DIPLO_NEED_DOF_TT_ONE_LINE".."[ENDCOLOR]" )
-
-		-- Them pocket Gold
-		isEnabled = deal:IsPossibleToTradeItem( theirPlayerID, ourPlayerID, TradeableItems.TRADE_ITEM_GOLD, 1 ) -- 1 here is 1 Gold, which is the minimum possible
-		SetEnabledAndTextAndToolTip( Controls.ThemPocketGold, isEnabled,
-									deal:GetGoldAvailable( theirPlayerID, -1 ) .. " " .. L"TXT_KEY_DIPLO_GOLD", -- This is -1 because we're not changing anything right now
-									IsCiv5BNW and not isEnabled and "[COLOR_WARNING_TEXT]"..L"TXT_KEY_DIPLO_NEED_DOF_TT_ONE_LINE".."[ENDCOLOR]" )
+		-- pocket Techs (注入科技流程)
+		TechTrade:OnTechResetDisplay(ourPlayerID, theirPlayerID, g_PVPTrade)
+		-- 接管原生金币
+		TechTrade:OnGoldResetDisplay(ourPlayerID, theirPlayerID, IsCiv5BNW)
 
 		-- Us pocket Gold Per Turn
 		-- Gated on the same netted rate the pocket displays, so a player whose Economic Aid
@@ -1261,16 +1268,8 @@ function DisplayDeal(...)
 				end
 
 			elseif TradeableItems.TRADE_ITEM_GOLD == itemType then
-
-				Controls.UsPocketGold:SetHide( true )
-				Controls.ThemPocketGold:SetHide( true )
-				Controls.UsTableGold:SetHide( not isFromUs )
-				Controls.ThemTableGold:SetHide( isFromUs )
-
-				-- update quantity
-				;(isFromUs and Controls.UsGoldAmount or Controls.ThemGoldAmount):SetText( data1 )
-				;(isFromUs and Controls.UsTableGold or Controls.ThemTableGold):LocalizeAndSetToolTip( "TXT_KEY_DIPLO_CURRENT_GOLD", deal:GetGoldAvailable(fromPlayerID, -1) ) -- This is -1 because we're not changing anything right now
-
+				-- 接管原生金币判断。
+				TechTrade:OnGoldAmount( fromPlayerID, isFromUs, data1 )
 			elseif TradeableItems.TRADE_ITEM_GOLD_PER_TURN == itemType then
 
 				Controls.UsPocketGoldPerTurn:SetHide( true )
@@ -1360,6 +1359,7 @@ function DisplayDeal(...)
 			SubStackToggle( Controls[k], false ) -- false = no state change
 		end
 
+		TechTrade:RefreshTechDisplay()
 		ResizeStacks()
 	end
 end
@@ -1416,7 +1416,7 @@ function LeaderMessageHandler( theirPlayerID, diploUIstateID, diploMessage, anim
 			UIManager:QueuePopup( ContextPtr, PopupPriority.LeaderTrade )
 		end
 
-print("Handling LeaderMessage: " .. diploUIstateID .. ", ".. diploMessage)
+		print("Handling LeaderMessage: " .. diploUIstateID .. ", ".. diploMessage)
 
 		g_Deal:SetFromPlayer(g_iUs)
 		g_Deal:SetToPlayer(theirPlayerID)
@@ -1624,6 +1624,7 @@ function OnBack( flag )
 		else -- Exit screen normally
 
 			g_Deal:ClearItems()
+			TechTrade:clear()
 			if theirPlayer then
 				theirPlayer:DoTradeScreenClosed(g_bAIMakingOffer)
 			end
@@ -1739,6 +1740,7 @@ function DoUIDealChangedByHuman( isClearTable )
 	return DisplayDeal()
 end
 
+TechTrade.DoUIDealChangedByHuman = DoUIDealChangedByHuman
 ----------------------------------------------------------------
 -- Proposal and Negotiate functions
 ----------------------------------------------------------------
@@ -1753,6 +1755,9 @@ end
 ----------------------------------------------------------------
 Controls.ProposeButton:RegisterCallback( Mouse.eLClick,
 function()
+
+	-- 科技交易处理，是否上锁
+	TechTrade:LockDeal()
 
 	-- Trade between humans
 	if g_PVPTrade then
@@ -1791,7 +1796,7 @@ function()
 			UI.SetLeaderHeadRootUp( false )
 			UI.RequestLeaveLeader()
 		else
-	    		-- Set the from/to players in the deal.  We do this because we might have not done this already.
+			-- Set the from/to players in the deal.  We do this because we might have not done this already.
 			g_Deal:SetFromPlayer( g_iUs )
 			g_Deal:SetToPlayer( g_iThem )
 			-- Human Demanding something
@@ -1820,6 +1825,7 @@ end)
 function OnEqualizeDeal()
 
 	UI.DoEqualizeDealWithHuman()
+	TechTrade:OnEqualizeDeal()
 
 	-- Don't assume we have a message from the AI leader any more
 	g_bMessageFromDiploAI = false
@@ -1960,27 +1966,16 @@ end
 -- Gold Handlers
 -----------------------------------------------------------------------------------------------------------------------
 do
-	local function AddGoldTrade( control, playerID, gold )
-		g_Deal:AddGoldTrade( playerID, min( UI.ShiftKeyDown() and huge or gold, g_Deal:GetGoldAvailable( playerID, -1 ) ) ) -- This is -1 because we're not changing anything right now
-		control:TakeFocus()
-		return DoUIDealChangedByHuman()
-	end
-	Controls.UsPocketGold:RegisterCallback( Mouse.eLClick, function() AddGoldTrade( Controls.UsGoldAmount, g_iUs, 30 ) end )
-	Controls.ThemPocketGold:RegisterCallback( Mouse.eLClick, function() AddGoldTrade( Controls.ThemGoldAmount, g_iThem, 30 ) end )
+	Controls.UsPocketGold:RegisterCallback( Mouse.eLClick, function() TechTrade:AddGoldTrade( Controls.UsGoldAmount, g_iUs, 30 ) end )
+	Controls.ThemPocketGold:RegisterCallback( Mouse.eLClick, function() TechTrade:AddGoldTrade( Controls.ThemGoldAmount, g_iThem, 30 ) end )
 
-	Controls.UsTableGold:RegisterCallback( Mouse.eLClick, function( tradeType ) RemoveByType( tradeType, g_iUs ) end )
-	Controls.ThemTableGold:RegisterCallback( Mouse.eLClick, function( tradeType ) RemoveByType( tradeType, g_iThem ) end )
+	Controls.UsTableGold:RegisterCallback( Mouse.eLClick, function( tradeType ) TechTrade:RemoveGoldTrade( g_iUs ) end )
+	Controls.ThemTableGold:RegisterCallback( Mouse.eLClick, function( tradeType ) TechTrade:RemoveGoldTrade( g_iThem ) end )
 	Controls.UsTableGold:SetVoid1( TradeableItems.TRADE_ITEM_GOLD )
 	Controls.ThemTableGold:SetVoid1( TradeableItems.TRADE_ITEM_GOLD )
 
-	local function ChangeGoldTrade( string, control, playerID, parentControl )
-		local gold = min( tonumber( string ) or 0, g_Deal:GetGoldAvailable( playerID, TradeableItems.TRADE_ITEM_GOLD ) )
-		control:SetText( gold )
-		g_Deal:ChangeGoldTrade( playerID, gold )
-		parentControl:LocalizeAndSetToolTip( "TXT_KEY_DIPLO_CURRENT_GOLD", g_Deal:GetGoldAvailable( playerID, -1) )
-	end
-	Controls.UsGoldAmount:RegisterCallback( function( string, control ) ChangeGoldTrade( string, control, g_iUs, Controls.UsTableGold ) end )
-	Controls.ThemGoldAmount:RegisterCallback( function( string, control ) ChangeGoldTrade( string, control, g_iThem, Controls.ThemTableGold ) end )
+	Controls.UsGoldAmount:RegisterCallback( function( string, control ) TechTrade:ChangeGoldTrade( string, control, g_iUs, Controls.UsTableGold ) end )
+	Controls.ThemGoldAmount:RegisterCallback( function( string, control ) TechTrade:ChangeGoldTrade( string, control, g_iThem, Controls.ThemTableGold ) end )
 end
 
 -----------------------------------------------------------------------------------------------------------------------

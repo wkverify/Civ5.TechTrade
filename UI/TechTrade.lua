@@ -56,6 +56,10 @@ TechTrade.TipsDisable = {
 TechTrade.isControls = Controls and Controls.UsPocketTechStack and Controls.ThemPocketTechStack and Controls.UsTableTechStack and Controls.ThemTableTechStack
 
 if TechTrade.isControls then
+	Controls.UsPocketTech:SetVoid1( 1 )
+	Controls.ThemPocketTech:SetVoid1( 1 )
+	Controls.UsPocketTechStack:SetHide( true )
+	Controls.ThemPocketTechStack:SetHide( true )
 	TechTrade.UsPocketTechIM = StackInstanceManager( "PocketTech", "Button", Controls.UsPocketTechStack )
 	TechTrade.ThemPocketTechIM = StackInstanceManager( "PocketTech", "Button", Controls.ThemPocketTechStack )
 	TechTrade.UsTableTechIM  = StackInstanceManager( "TableTech", "Container", Controls.UsTableTechStack )
