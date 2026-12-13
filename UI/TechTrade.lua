@@ -75,6 +75,7 @@ function TechTrade:SetControl(id, is)
 	local button = Controls[id]
 	local stack = self.Controls[ id ]
 	stack:CalculateSize()
+	stack:SetHide(stack:GetSizeY() == 0 or not is or stack:IsHidden())
 	button:SetHide(stack:GetSizeY() == 0)
 	button:SetDisabled(not is)
 	button:SetText( (stack:IsHidden() and "[ICON_PLUS]" or "[ICON_MINUS]") .. self.Labels[id])
@@ -83,7 +84,7 @@ function TechTrade:SetControl(id, is)
 	button:ClearCallback(Mouse.eLClick)
 	button:RegisterCallback( Mouse.eLClick, function ()
 		stack:CalculateSize()
-		stack:SetHide(stack:GetSizeY() == 0 or not is or not stack:IsHidden() )
+		stack:SetHide(not stack:IsHidden())
 		self:SetControl(id, is)
 	end )
 end
