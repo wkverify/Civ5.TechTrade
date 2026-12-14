@@ -260,9 +260,6 @@ local g_pocketControls = {
 	Controls.ThemPocketAllowEmbassy,
 	Controls.UsPocketDoF,
 	Controls.ThemPocketDoF,
-
-	Controls.UsPocketTech,
-	Controls.ThemPocketTech,
 }
 
 local g_tableControls = {
@@ -280,9 +277,6 @@ local g_tableControls = {
 	Controls.ThemTableMakePeaceStack,
 	Controls.UsTableDeclareWarStack,
 	Controls.ThemTableDeclareWarStack,
-
-	Controls.UsTableTechStack,
-	Controls.ThemTableTechStack,
 }
 
 local g_stacks = {
@@ -310,11 +304,6 @@ local g_stacks = {
 	Controls.ThemPocketStack,
 	Controls.UsTableStack,
 	Controls.ThemTableStack,
-
-	Controls.UsPocketTechStack,
-	Controls.ThemPocketTechStack,
-	Controls.UsTableTechStack,
-	Controls.ThemTableTechStack,
 }
 
 g_panels = {
@@ -354,8 +343,6 @@ local function SetEnabledAndText( control, isEnabled, text )
 	control:SetText( text )
 	SetEnabled( control, isEnabled )
 end
-
-TechTrade.SetEnabledAndTextAndToolTip = SetEnabledAndTextAndToolTip
 
 -- SP: a deal may hold at most one Non-Aggression Pact item (the initiator offers it,
 -- both sides are bound), so both pockets hide as soon as the deal contains one
@@ -1359,7 +1346,6 @@ function DisplayDeal(...)
 			SubStackToggle( Controls[k], false ) -- false = no state change
 		end
 
-		TechTrade:RefreshTechDisplay()
 		ResizeStacks()
 	end
 end

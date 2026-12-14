@@ -53,9 +53,7 @@ TechTrade.TipsDisable = {
 	ThemPocketTech = "[COLOR_WARNING_TEXT]"..L"TXT_KEY_DIPLO_TECH_NEED_DOF_TT_ONE_LINE".."[ENDCOLOR]",
 }
 
-TechTrade.isControls = Controls and Controls.UsPocketTechStack and Controls.ThemPocketTechStack and Controls.UsTableTechStack and Controls.ThemTableTechStack
-
-if TechTrade.isControls then
+if Controls and Controls.UsPocketTechStack and Controls.ThemPocketTechStack and Controls.UsTableTechStack and Controls.ThemTableTechStack then
 	Controls.UsPocketTech:SetVoid1( 1 )
 	Controls.ThemPocketTech:SetVoid1( 1 )
 	Controls.UsPocketTechStack:SetHide( true )
@@ -159,6 +157,7 @@ function TechTrade:RefreshTechDisplay()
 	Controls.ThemTableTechStack:SetHide( themTechCount <= 0 )
 end
 
+-- 设置侧边栏科技显示
 function TechTrade:SetPocketTechs( instanceManager, fromPlayerID, toPlayerID, pendingTable )
 	instanceManager:ResetInstances()
 
@@ -226,7 +225,7 @@ function TechTrade:clear(is)
 end
 
 -- 外部接口：是否上锁
-function TechTrade:LockDeal() self.isLock = self:HasTechDeal() end
+function TechTrade:LockDeal() self.isLock = self:Count() > 0 end
 
 -- ------------------------------------------
 -- 以下是原生金币接管
@@ -236,6 +235,7 @@ function TechTrade:OnGoldResetDisplay( ourPlayerID, theirPlayerID, IsCiv5BNW )
 	self:GoldToolTip(Controls.UsPocketGold, ourPlayerID, theirPlayerID, IsCiv5BNW)
 	self:GoldToolTip(Controls.ThemPocketGold, theirPlayerID, ourPlayerID, IsCiv5BNW)
 end
+
 -- 金币控件现示
 function TechTrade:OnGoldAmount( fromPlayerID, isFromUs, data1 )
 	local total = self.deal:GetGoldAvailable(fromPlayerID, -1) - self:GetVirtualGold(fromPlayerID)
@@ -311,11 +311,14 @@ end
 
 -- 设置金币提示
 function TechTrade:GoldToolTip(control, playerID, toPlayerID, IsCiv5BNW)
-	local is = self:IsPossibleToTradeItem(playerID, toPlayerID, true)
 	local gold = self.deal:GetGoldAvailable(playerID, -1)									-- This is -1 because we're not changing anything right now
 	local text = gold  .. " " .. L"TXT_KEY_DIPLO_GOLD"
-	local notText = "[COLOR_WARNING_TEXT]"..L"TXT_KEY_DIPLO_NEED_DOF_TT_ONE_LINE".."[ENDCOLOR]"
-	self.SetEnabledAndTextAndToolTip(control, is and gold > 0, text, IsCiv5BNW and not is and notText)
+	local isEnabled = self:IsPossibleToTradeItem(playerID, toPlayerID, true) and gold > 0
+	local toolTipString = "[COLOR_WARNING_TEXT]"..L"TXT_KEY_DIPLO_NEED_DOF_TT_ONE_LINE".."[ENDCOLOR]"
+	control:SetText(text)
+	control:SetDisabled(not isEnabled)
+	control:SetToolTipString(IsCiv5BNW and not isEnabled and toolTipString)
+	control:GetTextControl():SetColorByName(isEnabled and "Beige_Black" or "Gray_Black")
 end
 
 -- 移除金币项
@@ -367,12 +370,6 @@ function TechTrade:Count( is )
 	return count
 end
 
--- 判断科技是否在交易桌上
-function TechTrade:HasTechs( pendingTable ) return self:Count(pendingTable == self.UsPendingTechs) > 0 end
-
--- 判断交易桌上是否有科技
-function TechTrade:HasTechDeal() return self:Count() > 0 end
-
 -- 计算科技虚拟金币价值
 function TechTrade:CalculateTechValue( techID, playerID )
 	local tech = GameInfo.Technologies[ techID ]
@@ -406,7 +403,7 @@ function TechTrade:CalcVirtualGold(Virtual)
 	return virtualGold
 end
 
--- 获取虚拟金币表嗯
+-- 获取虚拟金币表
 function TechTrade:GetVirtual(playerID) return playerID == self.UsPlayerID and self.UsVirtualGold or self.ThemVirtualGold end
 
 -- 获取交易对象ID
